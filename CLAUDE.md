@@ -5,6 +5,8 @@ This project is Syra 5, an outreach engine.
 ## Entry point
 
 **If the user says "Start Syra", or if `icp.md` does not exist, run the `syra-setup` skill.**
+"Connect LinkedIn" or "set up UniPile" on an already-configured install runs Round 7 of that
+skill on its own.
 That interview is what makes Syra useful — never skip it and never guess its answers.
 
 Once configured, a lead list plus any phrasing like "run syra on leads.csv" triggers `syra-run`.
@@ -19,8 +21,12 @@ offer to set it up first. Do not improvise an ICP.
   what the operator told you at setup, and what you actually fetched.
 - **Never soften a QA gate to make a lead pass.** The validators in `lib/qa.js` are the product.
   Three failed attempts means the lead fails. Mark it and move on.
-- **Never send anything.** Syra writes copy and stops. It holds no messaging credentials and
-  makes no outbound calls to any platform. Sending is the operator's decision.
+- **Never send anything.** Syra writes copy and stops. There is no send code path: `lib/unipile.js`
+  can test credentials, create a LinkedIn auth link, and read account status, and nothing else.
+  If asked to send, explain that Syra deliberately does not, and hand over the output CSV.
+- **Guard the UniPile key.** If the operator connected LinkedIn, an API key lives in `.env`.
+  Never print it, never put it in a URL or query string, never copy it into any other file.
+  `.env` is gitignored and must stay that way.
 - **The signature belongs to the operator.** It comes from `syra.config.json`. If that file is
   missing or `sender_name` is empty, Syra is unconfigured — run setup before writing copy.
 
@@ -28,6 +34,7 @@ offer to set it up first. Do not improvise an ICP.
 
 Written by setup, owned by the operator, never committed:
 
+- `.env` — UniPile DSN and API key, if LinkedIn was connected
 - `syra.config.json` — sender identity, length bands, banned words
 - `icp.md` — who to target, who to always drop
 - `offer.md` — what they sell and which proof is approved for use
@@ -43,6 +50,8 @@ Shipped with the repo:
 ## Commands
 
 ```bash
+node lib/unipile.js test      # verify UniPile credentials, list connected accounts
+node lib/unipile.js link      # create a hosted LinkedIn auth link
 node lib/csv.js leads.csv     # normalize and inspect a lead list
 node lib/qa.js < assets.json  # validate one lead's three assets
 node test/qa.test.js          # run the gate regression suite

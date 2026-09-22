@@ -8,3 +8,6 @@ voice.md
 syra.config.json
 *-output.csv
 /leads.csv
+
+# Secrets — never commit
+.env

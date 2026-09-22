@@ -29,6 +29,7 @@ It does not send. That's deliberate — see [Boundaries](#boundaries).
 | **Dependencies** | None. Node's stdlib only. |
 | **Quality gates** | 19 deterministic validators, 3 rewrite attempts per lead |
 | **Setup** | One conversational interview. Say "Start Syra". |
+| **LinkedIn** | Optional UniPile connection. Read-only: connect and check status, never send. |
 | **Input** | CSV — name, role, company, LinkedIn URL, website |
 | **Output** | `syra-output.csv` |
 
@@ -49,8 +50,9 @@ Then say:
 > **Start Syra**
 
 Syra runs a ten minute interview — who's sending, what you sell, who you target, who you always
-drop, which results you're allowed to claim, and how you actually write. It writes four config
-files from your answers and offers a test run on the sample list.
+drop, which results you're allowed to claim, and how you actually write. Optionally it connects
+your LinkedIn through UniPile and checks the connection works. It writes your config from the
+answers and offers a test run on the sample list.
 
 You only do this once. After that, drop a CSV in and say **"run syra on leads.csv"**.
 
@@ -92,9 +94,15 @@ unless you actually put that in the CSV. It has no access to LinkedIn activity. 
 nothing specific, it writes from role, company, and website facts, or it drops the lead. Copy
 that sounds automated is worse than no copy.
 
-**Syra 5 never sends.** No LinkedIn credentials, no API calls to any messaging platform. It hands
-you a CSV and stops. Automated connection requests carry real account risk, and that decision
-belongs to whoever owns the account.
+**Syra 5 never sends.** Setup can optionally connect your LinkedIn through UniPile, and Syra will
+read connection status from it. But there is no send code path in this repo: the UniPile helper
+can test credentials, mint an auth link, and list accounts. That's all it can do.
+
+Automated connection requests carry real account risk, and that decision belongs to whoever owns
+the account. Syra hands you a CSV and stops.
+
+If you connect UniPile, your API key lives in `.env`, which is gitignored. Syra never prints it,
+never puts it in a URL, and never writes it anywhere else.
 
 ## Cost, honestly
 

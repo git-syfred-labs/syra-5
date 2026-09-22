@@ -1,6 +1,6 @@
 ---
 name: syra-setup
-description: First-run configuration interview for Syra 5. Use when the user says "Start Syra", "set up Syra", "configure Syra", when they open the project for the first time, or whenever icp.md / offer.md / voice.md are missing. Collects sender identity, offer, ICP, proof, voice, and guardrails, then writes the config files Syra needs to operate.
+description: First-run configuration interview for Syra 5. Use when the user says "Start Syra", "set up Syra", "configure Syra", "connect LinkedIn", or "set up UniPile", when they open the project for the first time, or whenever icp.md / offer.md / voice.md are missing. Collects sender identity, offer, ICP, proof, voice, guardrails, and an optional UniPile LinkedIn connection, then writes the config files Syra needs to operate.
 ---
 
 # Syra 5 — setup interview
@@ -12,7 +12,7 @@ Open with this, verbatim:
 
 > I'm Syra. Before I write a single message, I need to understand your business properly.
 > This takes about ten minutes and it's the difference between outreach that works and outreach
-> that gets ignored. Six rounds. Answer in your own words, skip anything that doesn't apply.
+> that gets ignored. Six rounds, plus an optional seventh if you want me connected to LinkedIn. Answer in your own words, skip anything that doesn't apply.
 
 Then run the rounds below.
 
@@ -87,6 +87,69 @@ This is the round that decides whether the copy sounds human.
 
 ---
 
+## Round 7 — LinkedIn connection (optional)
+
+Say this first, plainly:
+
+> Last round, and it's optional. Syra can connect to your LinkedIn account through UniPile so it
+> can read connection status later. UniPile is a third party service and it's paid, so if you
+> just want the copy for now, say skip and everything else still works.
+
+If they skip, record `unipile: skipped` and move on. Do not push.
+
+If they want it:
+
+1. Send them to **https://www.unipile.com** to create an account. Tell them to find the **DSN**
+   and **API key** in the dashboard.
+
+2. **Ask them to write the credentials themselves rather than paste them to you:**
+
+   > Copy `.env.example` to `.env` and fill in both values, then tell me when it's saved.
+   > I'd rather you put the key straight in the file than paste it here, because anything you
+   > paste into this conversation ends up in the session log.
+
+   If they paste it anyway, that is their call. Write it to `.env` immediately, confirm only that
+   you saved it, and **never repeat the value back**, not in a summary, a file, or a command.
+
+3. Test the connection:
+
+   ```bash
+   node lib/unipile.js test
+   ```
+
+   On failure, read the `hint` field and help them fix it. The usual causes are a DSN that still
+   has `https://` on the front, a missing port, or a key from a different UniPile workspace.
+   Re-run until `ok: true`.
+
+4. Generate the LinkedIn auth link:
+
+   ```bash
+   node lib/unipile.js link
+   ```
+
+   Give them the `url`. Tell them it is single use and expires in 30 minutes, and that they will
+   log into LinkedIn on UniPile's page, not here.
+
+5. When they say they've connected, confirm it:
+
+   ```bash
+   node lib/unipile.js test
+   ```
+
+   Report the account name and status from `linkedin_accounts`. If the list is still empty, the
+   link may have expired: generate a fresh one.
+
+### Rules for this round
+
+- Never type, guess, or complete a credential yourself. The operator supplies both values.
+- Never print the API key, never put it in a URL or a query string, never write it into
+  `syra.config.json`, `icp.md`, `offer.md`, `voice.md`, or any file except `.env`.
+- `.env` is gitignored. Confirm that is still true before writing to it.
+- Connecting an account is not sending. Syra still does not send anything, and this round does
+  not change that.
+
+---
+
 ## After the interview
 
 **Reflect back.** Summarize what you heard in under 200 words: who they are, what they sell,
@@ -110,6 +173,9 @@ write `No named proof approved. Never invent a case study or a statistic.`
 `voice.md` — from Rounds 5 and 6. Register, their own writing samples verbatim under
 `## Samples`, a `## Never say` list, and the guardrails. If they gave writing samples, note
 that these are the reference for tone and structure only, never a source of facts to reuse.
+
+If Round 7 completed, add a line to the summary naming the connected LinkedIn account. If it was
+skipped, say so and mention it can be added later by saying "connect LinkedIn".
 
 **Then confirm and offer a dry run:**
 
