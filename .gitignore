@@ -11,3 +11,7 @@ syra.config.json
 
 # Secrets — never commit
 .env
+
+# Send history — operator data, never commit
+syra-state.json
+syra-state.json.*

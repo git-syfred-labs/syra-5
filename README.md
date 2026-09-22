@@ -15,9 +15,10 @@ Syra 5 is an outreach engine you install into Claude Code. Give it a CSV of pros
 1. **Qualifies** every lead against your ICP and drops the ones that don't fit
 2. **Personalizes** a connection note, a first DM, and a follow-up for each survivor
 3. **QA-checks** every asset against deterministic validators and rewrites until it passes
-4. **Exports** a send-ready CSV
+4. **Sends** the connection requests, paced and capped
+5. **Checks daily** for acceptances and sends the DM to anyone who accepted
 
-It does not send. That's deliberate — see [Boundaries](#boundaries).
+Steps 1 to 3 need nothing but a CSV. Steps 4 and 5 need a UniPile account.
 
 ## Spec
 
@@ -28,8 +29,9 @@ It does not send. That's deliberate — see [Boundaries](#boundaries).
 | **Backend** | Any. Built for `deepseek-v4.1-flash:cloud` via Ollama. Runs on Anthropic models unchanged. |
 | **Dependencies** | None. Node's stdlib only. |
 | **Quality gates** | 19 deterministic validators, 3 rewrite attempts per lead |
+| **Tests** | 29 regression tests |
 | **Setup** | One conversational interview. Say "Start Syra". |
-| **LinkedIn** | Optional UniPile connection. Read-only: connect and check status, never send. |
+| **LinkedIn** | Optional, via UniPile. Fixed caps, working hours only, confirmation per batch. |
 | **Input** | CSV — name, role, company, LinkedIn URL, website |
 | **Output** | `syra-output.csv` |
 
@@ -59,11 +61,11 @@ You only do this once. After that, drop a CSV in and say **"run syra on leads.cs
 ### Verifying the gates
 
 ```bash
-node test/qa.test.js
+node test/qa.test.js && node test/send.test.js
 ```
 
-12 regression tests covering signature handling, question counts, greetings, banned
-abstractions, and framework leakage.
+29 regression tests: signature handling, question counts, greetings, banned abstractions,
+framework leakage, cap enforcement, send windows, and error classification.
 
 ## Why the cheap model is fine
 
@@ -87,22 +89,56 @@ node lib/qa.js <<'JSON'
 JSON
 ```
 
-## Boundaries
+## Sending
 
-**Syra 5 never fabricates.** It will not write "congrats on the new role" or "I saw your post"
-unless you actually put that in the CSV. It has no access to LinkedIn activity. When it has
-nothing specific, it writes from role, company, and website facts, or it drops the lead. Copy
-that sounds automated is worse than no copy.
+Syra sends connection requests, checks daily for acceptances, and sends the DM once someone
+accepts. Three commands:
 
-**Syra 5 never sends.** Setup can optionally connect your LinkedIn through UniPile, and Syra will
-read connection status from it. But there is no send code path in this repo: the UniPile helper
-can test credentials, mint an auth link, and list accounts. That's all it can do.
+```bash
+node lib/send.js plan syra-output.csv               # what would happen; sends nothing
+node lib/send.js connect syra-output.csv --confirm  # send connection requests
+node lib/send.js check --confirm                    # detect acceptances, send queued DMs
+```
 
-Automated connection requests carry real account risk, and that decision belongs to whoever owns
-the account. Syra hands you a CSV and stops.
+`check` is a command you run, not a daemon. Syra does not install a background service, and
+nothing happens while you are not looking.
 
-If you connect UniPile, your API key lives in `.env`, which is gitignored. Syra never prints it,
-never puts it in a URL, and never writes it anywhere else.
+### The safety model
+
+Outreach automation gets accounts restricted. These are fixed in code, with no setting to
+loosen them:
+
+| | |
+|---|---|
+| **Send window** | Mon to Fri, 08:00 to 18:00 local |
+| **Spacing** | 60 to 180 seconds between any two actions, randomized |
+| **Daily** | 15 connects, 25 messages, 35 actions total |
+| **Weekly** | 80 connection requests |
+| **New accounts** | Scaled to 25% for the first 4 days, 50% to day 8, 75% to day 15 |
+| **Confirmation** | Every batch needs an explicit yes. Approval never carries over. |
+| **Stops on** | Account checkpoint, credential failure, or an invitation throttle |
+
+Syra keeps a local record of everyone it has contacted in `syra-state.json` and will not
+contact them twice.
+
+If you want higher limits, this is the wrong tool. The numbers are set for an account nobody
+is watching, because that is what this is.
+
+## Before you use this
+
+**Automated connection requests and messages violate LinkedIn's User Agreement.** LinkedIn
+restricts and bans accounts for it. The caps above reduce the risk; they do not remove it.
+
+You are responsible for the account you connect and for what Syra sends from it. If that is
+not a risk you want, use Syra for the copy and send it by hand — steps 1 to 3 work perfectly
+well on their own and need no LinkedIn connection at all.
+
+**Syra never fabricates.** It will not write "congrats on the new role" or "I saw your post"
+unless you put that in the CSV. It has no access to LinkedIn activity. When it has nothing
+specific, it writes from role, company, and website facts, or it drops the lead.
+
+Your UniPile API key lives in `.env`, which is gitignored. Syra never prints it, never puts it
+in a URL, and never writes it anywhere else.
 
 ## Cost, honestly
 
