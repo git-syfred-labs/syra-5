@@ -1,5 +1,10 @@
 node_modules/
-icp.md
-*-output.csv
-leads.csv
 .DS_Store
+
+# Operator's own data — never commit
+icp.md
+offer.md
+voice.md
+syra.config.json
+*-output.csv
+/leads.csv

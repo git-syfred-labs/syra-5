@@ -28,6 +28,7 @@ It does not send. That's deliberate — see [Boundaries](#boundaries).
 | **Backend** | Any. Built for `deepseek-v4.1-flash:cloud` via Ollama. Runs on Anthropic models unchanged. |
 | **Dependencies** | None. Node's stdlib only. |
 | **Quality gates** | 19 deterministic validators, 3 rewrite attempts per lead |
+| **Setup** | One conversational interview. Say "Start Syra". |
 | **Input** | CSV — name, role, company, LinkedIn URL, website |
 | **Output** | `syra-output.csv` |
 
@@ -43,14 +44,24 @@ Point Claude Code at a cheap model:
 ollama launch claude --model deepseek-v4.1-flash:cloud
 ```
 
-Then:
+Then say:
+
+> **Start Syra**
+
+Syra runs a ten minute interview — who's sending, what you sell, who you target, who you always
+drop, which results you're allowed to claim, and how you actually write. It writes four config
+files from your answers and offers a test run on the sample list.
+
+You only do this once. After that, drop a CSV in and say **"run syra on leads.csv"**.
+
+### Verifying the gates
 
 ```bash
-cp icp.example.md icp.md    # edit: who you sell to
-# edit syra.config.json     # your name and signature
+node test/qa.test.js
 ```
 
-Drop your CSV in and say **"run syra on leads.csv"**.
+12 regression tests covering signature handling, question counts, greetings, banned
+abstractions, and framework leakage.
 
 ## Why the cheap model is fine
 
