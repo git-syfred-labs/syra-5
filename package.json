@@ -1,0 +1,13 @@
+{
+  "name": "syra-5",
+  "version": "5.1.0",
+  "private": true,
+  "description": "Autonomous outreach engine for Claude Code: ICP qualification, personalization, deterministic QA gates, paced sending.",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node test/qa.test.js && node test/send.test.js",
+    "plan": "node lib/send.js plan",
+    "status": "node lib/send.js status"
+  }
+}

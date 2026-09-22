@@ -27,7 +27,7 @@ Steps 1 to 3 need nothing but a CSV. Steps 4 and 5 need a UniPile account.
 | **Version** | 5.0.0 |
 | **Runtime** | Claude Code |
 | **Backend** | Any. Built for `deepseek-v4.1-flash:cloud` via Ollama. Runs on Anthropic models unchanged. |
-| **Dependencies** | None. Node's stdlib only. |
+| **Dependencies** | None. Node 18+ stdlib only, no `npm install`. |
 | **Quality gates** | 19 deterministic validators, 3 rewrite attempts per lead |
 | **Tests** | 29 regression tests |
 | **Setup** | One conversational interview. Say "Start Syra". |
@@ -38,8 +38,10 @@ Steps 1 to 3 need nothing but a CSV. Steps 4 and 5 need a UniPile account.
 ## Install
 
 ```bash
-git clone https://github.com/YOURNAME/syra-5 && cd syra-5
+git clone https://github.com/git-syfred-labs/syra-5 && cd syra-5
 ```
+
+Needs Node 18 or newer. No `npm install` — Syra has no dependencies.
 
 Point Claude Code at a cheap model:
 
@@ -61,7 +63,7 @@ You only do this once. After that, drop a CSV in and say **"run syra on leads.cs
 ### Verifying the gates
 
 ```bash
-node test/qa.test.js && node test/send.test.js
+npm test
 ```
 
 29 regression tests: signature handling, question counts, greetings, banned abstractions,
