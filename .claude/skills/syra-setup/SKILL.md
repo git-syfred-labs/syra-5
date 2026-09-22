@@ -31,7 +31,7 @@ Then run the rounds below.
 ## Round 1 — Who is sending
 
 1. What name should messages be signed with?
-2. Exactly how do you sign off? (e.g. `Best,\nAndreas` — give me the literal lines)
+2. Exactly how do you sign off? (e.g. `Best,\nJordan` — give me the literal lines)
 3. What's your company called?
 4. What's your role there?
 5. What language should outreach be written in? (English, Danish, Swedish, Norwegian, German, Dutch, other)

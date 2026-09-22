@@ -29,10 +29,10 @@ const GOOD_NOTE = 'Palebridge sits between partners and their rate logic, which 
 console.log('\nsignature normalization');
 
 t('strips a sign-off using a DIFFERENT name and does not double up', () => {
-  const a = normalizeAssets({ connection_note: GOOD_NOTE, dm: GOOD_DM_BODY + '\n\nBest,\nAndreas', followup: GOOD_FU_BODY + '\n\nBest,\nAndreas' }, cfg);
+  const a = normalizeAssets({ connection_note: GOOD_NOTE, dm: GOOD_DM_BODY + '\n\nBest,\nJordan', followup: GOOD_FU_BODY + '\n\nBest,\nJordan' }, cfg);
   eq((a.dm.match(/Best,/g) || []).length, 1, 'DM should carry exactly one sign-off');
   ok(a.dm.endsWith('Best,\nMaria'), 'DM must end with the configured signature');
-  ok(!a.dm.includes('Andreas'), 'the invented name must be gone');
+  ok(!a.dm.includes('Jordan'), 'the invented name must be gone');
 });
 
 t('does not duplicate when the name already matches', () => {
