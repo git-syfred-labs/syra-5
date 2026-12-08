@@ -1,10 +1,8 @@
 # Syra 5
 
-**Everybody talks about Fable 5.1 for sales.**
+**Outreach that holds up on a cheap model.**
 
-**Syra 5 runs on a model that costs a fraction of it, and writes better outreach.**
-
-Not because the model is smarter. Because the quality gates are code, not vibes.
+Syra 5 doesn't rely on the model to get things right. Every message passes 19 deterministic validators, and anything that fails is rewritten, so a low-cost model can do work you'd otherwise pay frontier prices for.
 
 ---
 
